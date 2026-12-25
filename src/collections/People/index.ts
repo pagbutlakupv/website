@@ -4,6 +4,7 @@ import { select } from 'payload/shared'
 
 import { isAdminOrEditor } from '@/access/isAdminOrEditor'
 import { AFFILIATIONS, SPECIALIZATIONS, STAFF_POSITIONS } from '@/constants/people'
+import { revalidateDelete, revalidatePerson } from './hooks/revalidatePerson'
 
 export const People: CollectionConfig<'people'> = {
   slug: 'people',
@@ -137,4 +138,9 @@ export const People: CollectionConfig<'people'> = {
     },
     slugField(),
   ],
+
+  hooks: {
+    afterChange: [revalidatePerson],
+    afterDelete: [revalidateDelete],
+  },
 }
