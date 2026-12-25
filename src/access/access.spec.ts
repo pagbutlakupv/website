@@ -18,7 +18,7 @@ const asUser = (role: User['role'], id = 1) => ({ id, role }) as User
 
 describe('anyone', () => {
   it('always allows access', () => {
-    expect(anyone()).toBe(true)
+    expect(anyone(withUser(null))).toBe(true)
   })
 })
 
