@@ -104,6 +104,8 @@ export const plugins: Plugin[] = [
   s3Storage({
     enabled: useS3,
     alwaysInsertFields: true,
+    // Upload from the browser straight to S3; Vercel rejects request bodies over 4.5MB
+    clientUploads: true,
     collections: {
       media: {
         prefix: 'media',
