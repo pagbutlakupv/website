@@ -32,7 +32,7 @@ describe('preventUnauthorizedSchedulePublish', () => {
         args({
           data: {
             taskSlug: 'schedulePublish',
-            input: { doc: { relationTo: 'articles' }, user: 5 },
+            input: { doc: { relationTo: 'articles' }, user: { relationTo: 'users', value: 5 } },
           },
           req: {
             payload: {
@@ -45,13 +45,32 @@ describe('preventUnauthorizedSchedulePublish', () => {
     ).rejects.toThrow()
   })
 
+  it('does not throw when data.input.user identifies an editor', async () => {
+    await expect(
+      preventUnauthorizedSchedulePublish(
+        args({
+          data: {
+            taskSlug: 'schedulePublish',
+            input: { doc: { relationTo: 'articles' }, user: { relationTo: 'users', value: 5 } },
+          },
+          req: {
+            payload: {
+              findByID: async ({ id }: { id: number }) =>
+                id === 5 ? { id: 5, role: 'editor' } : null,
+            },
+          } as never,
+        }),
+      ),
+    ).resolves.toBeDefined()
+  })
+
   it('fails closed when the user lookup errors (does not let the job through)', async () => {
     await expect(
       preventUnauthorizedSchedulePublish(
         args({
           data: {
             taskSlug: 'schedulePublish',
-            input: { doc: { relationTo: 'articles' }, user: 5 },
+            input: { doc: { relationTo: 'articles' }, user: { relationTo: 'users', value: 5 } },
           },
           req: {
             payload: {

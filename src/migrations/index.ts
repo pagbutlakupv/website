@@ -15,6 +15,7 @@ import * as migration_20260812_173450_add_issues_collection from './20260812_173
 import * as migration_20260814_192113_add_user_roles_and_ownership from './20260814_192113_add_user_roles_and_ownership'
 import * as migration_20260815_082758_add_invitations_collection from './20260815_082758_add_invitations_collection'
 import * as migration_20260815_181223_add_centered_fields_and_footer_tiktok from './20260815_181223_add_centered_fields_and_footer_tiktok'
+import * as migration_20261225_180501_upgrade_payload_3_97 from './20261225_180501_upgrade_payload_3_97'
 
 export const migrations = [
   {
@@ -101,5 +102,10 @@ export const migrations = [
     up: migration_20260815_181223_add_centered_fields_and_footer_tiktok.up,
     down: migration_20260815_181223_add_centered_fields_and_footer_tiktok.down,
     name: '20260815_181223_add_centered_fields_and_footer_tiktok',
+  },
+  {
+    up: migration_20261225_180501_upgrade_payload_3_97.up,
+    down: migration_20261225_180501_upgrade_payload_3_97.down,
+    name: '20261225_180501_upgrade_payload_3_97',
   },
 ]

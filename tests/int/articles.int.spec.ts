@@ -228,7 +228,7 @@ describe('Articles publish workflow', () => {
         input: {
           type: 'publish',
           doc: { value: draft.id, relationTo: 'articles' },
-          user: writer.id,
+          user: { relationTo: 'users', value: writer.id },
         },
       } as never),
     ).rejects.toThrow(/only editors and admins can schedule publishing/i)
@@ -259,7 +259,7 @@ describe('Articles publish workflow', () => {
       input: {
         type: 'publish',
         doc: { value: draft.id, relationTo: 'articles' },
-        user: editor.id,
+        user: { relationTo: 'users', value: editor.id },
       },
     } as never)
 
