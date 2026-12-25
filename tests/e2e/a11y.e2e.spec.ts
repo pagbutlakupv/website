@@ -50,6 +50,14 @@ test.describe('Accessibility (axe)', () => {
     expect(results.violations).toEqual([])
   })
 
+  test('the staff page has no automatically detectable violations', async ({ page }) => {
+    await page.goto('/staff')
+
+    const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()
+
+    expect(results.violations).toEqual([])
+  })
+
   test('a multimedia detail page has no automatically detectable violations', async ({ page }) => {
     await page.goto('/multimedia')
 

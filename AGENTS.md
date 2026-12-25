@@ -12,10 +12,11 @@ The CMS has custom RBAC with three roles (`admin`/`editor`/`writer` on `Users.ro
 
 ## Project Structure
 
-- `src/app/(frontend)/` - Public-facing pages (articles, people, search, sections)
+- `src/app/(frontend)/` - Public-facing pages (articles, people, staff, search, sections)
   - `(sections)/` - Section listing pages (news, features, opinion, kultura)
   - `articles/` - Article listing + `[slug]` detail pages
   - `people/` - People listing + `[slug]` detail pages
+  - `staff/` - Active staff grouped by position
   - `multimedia/` - Multimedia listing + `[slug]` detail pages
   - `[slug]/` - Dynamic slug pages (e.g., static pages)
 - `src/app/(payload)/` - Payload admin panel + API routes

@@ -456,6 +456,7 @@ export const seed = async ({
             navItems: [
               { link: { type: 'custom', label: 'About', url: '/about' } },
               { link: { type: 'custom', label: 'Contact', url: '/contact' } },
+              { link: { type: 'custom', label: 'Staff', url: '/staff' } },
               { link: { type: 'custom', label: 'People', url: '/people' } },
             ],
           },
