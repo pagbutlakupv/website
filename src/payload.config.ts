@@ -111,6 +111,8 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET,
   sharp,
   upload: {
+    // Whole multipart request; Payload defaults to 50MB, below Media's 75MB PDF limit
+    requestSizeLimit: 100 * 1024 * 1024, // 100MB
     limits: {
       // Ceiling for the multipart parser; per-mimetype limits are enforced in Media's beforeValidate hook
       fileSize: 100 * 1024 * 1024, // 100MB
