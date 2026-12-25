@@ -114,6 +114,8 @@ After creating a migration:
 2. Register the new migration in `src/migrations/index.ts` - import it and append an entry to the `migrations` array.
 3. Run `pnpm payload migrate` to apply.
 
+On Vercel, production builds run pending migrations before building (`build:vercel`). Preview builds don't, so previews of schema changes fail unless their database is already migrated.
+
 **Never** edit a migration file that has already been applied to a deployed environment. Create a new migration instead.
 
 ### Types - Regenerate After Schema Changes
