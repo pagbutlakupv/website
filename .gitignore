@@ -8,6 +8,7 @@ node_modules
 .vercel
 .pnpm-store/
 *.tsbuildinfo
+next-env.d.ts
 .playwright-mcp/
 
 # Payload default media upload directory
