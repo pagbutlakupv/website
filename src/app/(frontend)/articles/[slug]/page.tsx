@@ -13,6 +13,7 @@ import { generateMeta } from '@/utilities/generateMeta'
 import { getArticleSchema } from '@/utilities/structuredData'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
+import { Credits } from '@/components/Credits'
 import { PersonPreviewCard } from '@/components/People/PersonPreviewCard'
 import { getPeopleByRole } from '@/utilities/credits'
 
@@ -79,6 +80,12 @@ export default async function ArticlePage({ params: paramsPromise }: Args) {
             <PersonPreviewCard key={person.id} doc={person} />
           ))}
         </div>
+
+        {/* Everyone else who worked on the article */}
+        <Credits
+          className="mt-6"
+          credits={article.credits?.filter(({ role }) => role !== 'writer')}
+        />
       </div>
 
       {/* Related articles */}
