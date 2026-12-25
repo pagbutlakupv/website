@@ -37,13 +37,13 @@ test.describe('Accessibility (axe)', () => {
     expect(results.violations).toEqual([])
   })
 
-  test('an author detail page has no automatically detectable violations', async ({ page }) => {
-    await page.goto('/authors')
+  test('a person detail page has no automatically detectable violations', async ({ page }) => {
+    await page.goto('/people')
 
-    const authorLink = page.locator('a[href^="/authors/"]').first()
-    test.skip((await authorLink.count()) === 0, 'no seeded authors to check')
+    const personLink = page.locator('a[href^="/people/"]').first()
+    test.skip((await personLink.count()) === 0, 'no seeded people to check')
 
-    await authorLink.click()
+    await personLink.click()
 
     const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()
 

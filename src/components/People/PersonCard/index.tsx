@@ -5,22 +5,26 @@ import useClickableCard from '@/utilities/useClickableCard'
 import Link from 'next/link'
 import React from 'react'
 
-import type { Author } from '@/payload-types'
+import type { Person } from '@/payload-types'
 
 import { Avatar } from '@/components/Avatar'
+import { getPersonTitle } from '@/utilities/credits'
 
-export type CardAuthorData = Pick<Author, 'slug' | 'name' | 'role' | 'bio' | 'avatar'>
+export type CardPersonData = Pick<
+  Person,
+  'slug' | 'name' | 'affiliation' | 'position' | 'organization' | 'bio' | 'avatar'
+>
 
-export const AuthorCard: React.FC<{
+export const PersonCard: React.FC<{
   className?: string
-  doc?: CardAuthorData
-  relationTo?: 'authors'
-}> = ({ className, doc, relationTo = 'authors' }) => {
+  doc?: CardPersonData
+}> = ({ className, doc }) => {
   const { card, link } = useClickableCard({})
 
-  const { slug, name, role, bio, avatar } = doc || {}
+  const { slug, name, bio, avatar } = doc || {}
+  const personTitle = doc && getPersonTitle(doc)
 
-  const href = `/${relationTo}/${slug}`
+  const href = `/people/${slug}`
 
   return (
     <article
@@ -52,8 +56,10 @@ export const AuthorCard: React.FC<{
           </div>
         )}
 
-        {/* Role */}
-        {role && <p className="mt-1 text-sm font-medium text-muted-foreground">{role}</p>}
+        {/* Position or affiliation */}
+        {personTitle && (
+          <p className="mt-1 text-sm font-medium text-muted-foreground">{personTitle}</p>
+        )}
 
         {/* Bio */}
         {bio && <p className="mt-4 line-clamp-3 text-sm text-muted-foreground">{bio}</p>}

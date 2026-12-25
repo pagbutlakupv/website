@@ -26,7 +26,7 @@ export default async function NotFound() {
       meta: true,
       heroImage: true,
       publishedAt: true,
-      authors: true,
+      credits: true,
     },
   })
 

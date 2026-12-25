@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import React from 'react'
 
-import { AuthorCard } from '@/components/Authors/AuthorCard'
+import { PersonCard } from '@/components/People/PersonCard'
 import { Button } from '@/components/ui/button'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
@@ -12,8 +12,8 @@ export const revalidate = 600
 export default async function NotFound() {
   const payload = await getPayload({ config: configPromise })
 
-  const authors = await payload.find({
-    collection: 'authors',
+  const people = await payload.find({
+    collection: 'people',
     depth: 1,
     limit: 3,
     sort: '-createdAt',
@@ -21,7 +21,9 @@ export default async function NotFound() {
     select: {
       name: true,
       slug: true,
-      role: true,
+      affiliation: true,
+      position: true,
+      organization: true,
       bio: true,
       avatar: true,
     },
@@ -32,15 +34,15 @@ export default async function NotFound() {
       <div className="container flex flex-col items-center text-center">
         <span className="text-sm font-semibold tracking-widest text-muted-foreground">404</span>
 
-        <h1 className="mt-2 text-3xl font-bold md:text-4xl">This author couldn&apos;t be found.</h1>
+        <h1 className="mt-2 text-3xl font-bold md:text-4xl">This person couldn&apos;t be found.</h1>
         <p className="mt-4 max-w-md text-muted-foreground">
-          It may have been moved, unpublished, or never existed. Here are some authors you might be
-          interested in instead.
+          Their profile may have been moved, removed, or never existed. Here are some people you
+          might be interested in instead.
         </p>
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Button asChild variant="default">
-            <Link href="/authors">Browse all authors</Link>
+            <Link href="/people">Browse all people</Link>
           </Button>
           <Button asChild variant="outline">
             <Link href="/search">Search articles</Link>
@@ -48,12 +50,12 @@ export default async function NotFound() {
         </div>
       </div>
 
-      {authors.docs.length > 0 && (
+      {people.docs.length > 0 && (
         <div className="container mt-20">
-          <h2 className="mb-6 text-center text-xl font-semibold">Authors you might know</h2>
+          <h2 className="mb-6 text-center text-xl font-semibold">People you might know</h2>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {authors.docs.map((author) => (
-              <AuthorCard key={author.id} doc={author} />
+            {people.docs.map((person) => (
+              <PersonCard key={person.id} doc={person} />
             ))}
           </div>
         </div>

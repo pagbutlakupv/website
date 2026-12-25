@@ -10,7 +10,7 @@ module.exports = {
   exclude: [
     '/articles-sitemap.xml',
     '/pages-sitemap.xml',
-    '/authors-sitemap.xml',
+    '/people-sitemap.xml',
     '/multimedia-sitemap.xml',
     '/issues-sitemap.xml',
     '/categories-sitemap.xml',
@@ -27,7 +27,7 @@ module.exports = {
     additionalSitemaps: [
       `${SITE_URL}/pages-sitemap.xml`,
       `${SITE_URL}/articles-sitemap.xml`,
-      `${SITE_URL}/authors-sitemap.xml`,
+      `${SITE_URL}/people-sitemap.xml`,
       `${SITE_URL}/multimedia-sitemap.xml`,
       `${SITE_URL}/issues-sitemap.xml`,
       `${SITE_URL}/categories-sitemap.xml`,

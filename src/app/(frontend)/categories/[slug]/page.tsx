@@ -52,7 +52,7 @@ export default async function Page({ params: paramsPromise }: Args) {
       meta: true,
       heroImage: true,
       publishedAt: true,
-      authors: true,
+      credits: true,
     },
   })
 

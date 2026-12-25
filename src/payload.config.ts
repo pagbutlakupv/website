@@ -10,10 +10,10 @@ import { Categories } from './collections/Categories'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Articles } from './collections/Articles'
-import { Authors } from './collections/Authors'
 import { Invitations } from './collections/Invitations'
 import { Issues } from './collections/Issues'
 import { Multimedia } from './collections/Multimedia'
+import { People } from './collections/People'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
@@ -91,17 +91,7 @@ export default buildConfig({
       connectionString: process.env.DATABASE_URI || '',
     },
   }),
-  collections: [
-    Pages,
-    Articles,
-    Authors,
-    Media,
-    Categories,
-    Multimedia,
-    Issues,
-    Users,
-    Invitations,
-  ],
+  collections: [Pages, Articles, People, Media, Categories, Multimedia, Issues, Users, Invitations],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer],
   plugins: [

@@ -1,5 +1,6 @@
 import { Field } from 'payload'
 import { ARTICLE_SECTIONS } from '@/constants/articleSections'
+import { credits } from '@/fields/credits'
 
 export const searchFields: Field[] = [
   {
@@ -20,11 +21,7 @@ export const searchFields: Field[] = [
     },
   },
   {
-    label: 'Authors',
-    name: 'authors',
-    type: 'relationship',
-    relationTo: 'authors',
-    hasMany: true,
+    ...credits({ isPersonRequired: false }),
     admin: {
       readOnly: true,
     },

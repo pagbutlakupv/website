@@ -27,7 +27,7 @@ type Option = {
 
 type SearchFiltersProps = {
   sections: readonly Option[]
-  authors: Option[]
+  people: Option[]
   categories: Option[]
   children: React.ReactNode
 }
@@ -42,15 +42,15 @@ const READING_TIME_OPTIONS: Option[] = [
   { label: '10+ min', value: '10plus' },
 ]
 
-const FILTER_PARAM_KEYS = ['section', 'author', 'category', 'from', 'to', 'readingTime']
+const FILTER_PARAM_KEYS = ['section', 'person', 'category', 'from', 'to', 'readingTime']
 
-export function SearchFilters({ sections, authors, categories, children }: SearchFiltersProps) {
+export function SearchFilters({ sections, people, categories, children }: SearchFiltersProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [isOpen, setIsOpen] = useState(false)
 
   const section = searchParams.get('section') ?? ANY_VALUE
-  const author = searchParams.get('author') ?? ANY_VALUE
+  const person = searchParams.get('person') ?? ANY_VALUE
   const from = searchParams.get('from') ?? ''
   const to = searchParams.get('to') ?? ''
   const readingTime = searchParams.get('readingTime') ?? ANY_VALUE
@@ -86,7 +86,7 @@ export function SearchFilters({ sections, authors, categories, children }: Searc
   }
 
   const sectionOptions: Option[] = [{ label: 'Any', value: ANY_VALUE }, ...sections]
-  const authorOptions: Option[] = [{ label: 'Any', value: ANY_VALUE }, ...authors]
+  const personOptions: Option[] = [{ label: 'Any', value: ANY_VALUE }, ...people]
 
   const updateParam = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams.toString())
@@ -154,15 +154,15 @@ export function SearchFilters({ sections, authors, categories, children }: Searc
             </Field>
 
             <Field className="gap-1">
-              <FieldLabel htmlFor="author-search">Author</FieldLabel>
+              <FieldLabel htmlFor="person-search">Person</FieldLabel>
               <Combobox
-                id="author-search"
-                options={authorOptions}
-                value={author}
-                onChange={(value) => updateParam('author', value)}
+                id="person-search"
+                options={personOptions}
+                value={person}
+                onChange={(value) => updateParam('person', value)}
                 placeholder="Any"
-                searchPlaceholder="Search authors..."
-                emptyText="No authors found."
+                searchPlaceholder="Search people..."
+                emptyText="No people found."
                 className="w-full"
               />
             </Field>

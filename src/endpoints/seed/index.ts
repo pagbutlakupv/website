@@ -7,6 +7,7 @@ import { contactForm } from './contact-form'
 import { terms } from './terms'
 import { privacy } from './privacy'
 import { image1 } from './image'
+import { PEOPLE } from './people'
 import { generateSeedArticles } from './articles'
 import { generateSeedMultimedia, MULTIMEDIA_RELATED } from './multimedia'
 import { ISSUES, fetchAsPayloadFile } from './issues'
@@ -18,7 +19,7 @@ const collections: CollectionSlug[] = [
   'media',
   'pages',
   'articles',
-  'authors',
+  'people',
   'multimedia',
   'issues',
   'forms',
@@ -118,7 +119,7 @@ export const seed = async ({
     }
   }
 
-  payload.logger.info(`— Seeding demo author and users...`)
+  payload.logger.info(`— Seeding demo users...`)
 
   await payload.delete({
     collection: 'users',
@@ -204,34 +205,43 @@ export const seed = async ({
     }
   }
 
-  payload.logger.info(`— Seeding authors...`)
+  payload.logger.info(`— Seeding people...`)
 
-  const authors = await Promise.all(
-    [
-      { name: 'Juan Dela Cruz', role: 'Editor-in-Chief' },
-      { name: 'Maria Santos', role: 'Staff Writer' },
-      { name: 'Ana Reyes', role: 'Staff Writer' },
-      { name: 'Mark Villanueva', role: 'Contributing Writer' },
-      { name: 'Liza Fernandez', role: 'Staff Writer' },
-    ].map(({ name, role }) =>
+  const people = await Promise.all(
+    PEOPLE.map((person) =>
       payload.create({
-        collection: 'authors',
+        collection: 'people',
+        context: {
+          disableRevalidate: true,
+        },
         data: {
-          name,
-          role,
+          ...person,
           avatar: imageDoc.id,
-          slug: name.toLowerCase().replace(/\s+/g, '-'),
+          slug: person.name.toLowerCase().replace(/\s+/g, '-'),
         },
       }),
     ),
   )
+
+  const [
+    editorInChief,
+    writer,
+    secondWriter,
+    contributingWriter,
+    formerWriter,
+    photographer,
+    videographer,
+    videoEditor,
+    layoutArtist,
+  ] = people
+  const writers = [editorInChief, writer, secondWriter, contributingWriter, formerWriter]
 
   await payload.update({
     collection: 'users',
     id: writerUser.id,
     depth: 0,
     data: {
-      author: authors[1].id,
+      person: writer.id,
     },
   })
 
@@ -241,7 +251,8 @@ export const seed = async ({
   // This way we can sort them by `createdAt` or `publishedAt` and they will be in the expected order
   for (const articleData of generateSeedArticles({
     heroImage: imageDoc,
-    authors,
+    photographer,
+    writers,
     categories: categoryDocs,
   })) {
     await payload.create({
@@ -260,7 +271,11 @@ export const seed = async ({
 
   // Do not use `Promise.all` here. Related multimedia are linked by title in
   // a second pass below, which needs every doc to already have an id.
-  for (const multimediaData of generateSeedMultimedia({ categories: categoryDocs })) {
+  for (const multimediaData of generateSeedMultimedia({
+    categories: categoryDocs,
+    videoEditor,
+    videographer,
+  })) {
     const multimediaDoc = await payload.create({
       collection: 'multimedia',
       depth: 0,
@@ -339,6 +354,10 @@ export const seed = async ({
         publishedAt,
         coverImage: coverImageDoc.id,
         pdf: pdfDoc.id,
+        credits: [
+          { person: editorInChief.id, role: 'editor' },
+          { person: layoutArtist.id, role: 'layout-artist' },
+        ],
         createdBy: editorUser.id,
         _status: 'published',
       },
@@ -437,7 +456,7 @@ export const seed = async ({
             navItems: [
               { link: { type: 'custom', label: 'About', url: '/about' } },
               { link: { type: 'custom', label: 'Contact', url: '/contact' } },
-              { link: { type: 'custom', label: 'Authors', url: '/authors' } },
+              { link: { type: 'custom', label: 'People', url: '/people' } },
             ],
           },
           {

@@ -1,4 +1,4 @@
-import type { Author, Category, Media } from '@/payload-types'
+import type { Category, Media, Person } from '@/payload-types'
 import type { RequiredDataFromCollectionSlug } from 'payload'
 
 import type { ArticleSection } from '@/constants/articleSections'
@@ -96,11 +96,13 @@ const ARTICLE_CATEGORIES: Record<string, string[]> = {
 
 export const generateSeedArticles = ({
   heroImage,
-  authors,
+  photographer,
+  writers,
   categories,
 }: {
   heroImage: Media
-  authors: Author[]
+  photographer: Person
+  writers: Person[]
   categories: Category[]
 }): RequiredDataFromCollectionSlug<'articles'>[] => {
   const sections = Object.keys(ARTICLE_TITLES) as ArticleSection[]
@@ -114,7 +116,7 @@ export const generateSeedArticles = ({
   for (let round = 0; round < articlesPerSection; round++) {
     for (const section of sections) {
       const title = ARTICLE_TITLES[section][round]
-      const author = authors[articles.length % authors.length]
+      const writer = writers[articles.length % writers.length]
       const publishedAt = new Date(Date.now() - articles.length * 13 * 60 * 1000).toISOString()
       const articleCategories = (ARTICLE_CATEGORIES[title] ?? [])
         .map((categoryTitle) => categoryIdsByTitle.get(categoryTitle))
@@ -123,7 +125,10 @@ export const generateSeedArticles = ({
       articles.push({
         slug: slugify(title),
         _status: 'published',
-        authors: [author.id],
+        credits: [
+          { person: writer.id, role: 'writer' },
+          { person: photographer.id, role: 'photographer' },
+        ],
         section,
         title,
         publishedAt,

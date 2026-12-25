@@ -29,6 +29,7 @@ import {
   PreviewField,
 } from '@payloadcms/plugin-seo/fields'
 import { slugField } from 'payload'
+import { credits } from '@/fields/credits'
 
 import { ARTICLE_SECTIONS } from '@/constants/articleSections'
 
@@ -53,7 +54,7 @@ export const Articles: CollectionConfig<'articles'> = {
       description: true,
     },
     publishedAt: true,
-    authors: true,
+    credits: true,
   },
   admin: {
     defaultColumns: ['title', 'section', 'slug', 'updatedAt'],
@@ -195,16 +196,7 @@ export const Articles: CollectionConfig<'articles'> = {
         ],
       },
     },
-    {
-      name: 'authors',
-      type: 'relationship',
-      admin: {
-        position: 'sidebar',
-      },
-      hasMany: true,
-      relationTo: 'authors',
-      required: true,
-    },
+    credits({ isWriterRequired: true }),
     {
       name: 'createdBy',
       type: 'relationship',

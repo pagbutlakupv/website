@@ -5,22 +5,26 @@ import useClickableCard from '@/utilities/useClickableCard'
 import Link from 'next/link'
 import React from 'react'
 
-import type { Author } from '@/payload-types'
+import type { Person } from '@/payload-types'
 
 import { Avatar } from '@/components/Avatar'
+import { getPersonTitle } from '@/utilities/credits'
 
-export type AuthorPreviewData = Pick<Author, 'slug' | 'name' | 'role' | 'bio' | 'avatar'>
+export type PersonPreviewData = Pick<
+  Person,
+  'slug' | 'name' | 'affiliation' | 'position' | 'organization' | 'bio' | 'avatar'
+>
 
-export const AuthorPreviewCard: React.FC<{
+export const PersonPreviewCard: React.FC<{
   className?: string
-  doc?: AuthorPreviewData
-  relationTo?: 'authors'
-}> = ({ className, doc, relationTo = 'authors' }) => {
+  doc?: PersonPreviewData
+}> = ({ className, doc }) => {
   const { card, link } = useClickableCard({})
 
-  const { slug, name, role, bio, avatar } = doc || {}
+  const { slug, name, bio, avatar } = doc || {}
+  const personTitle = doc && getPersonTitle(doc)
 
-  const href = `/${relationTo}/${slug}`
+  const href = `/people/${slug}`
 
   if (!doc) return null
 
@@ -45,9 +49,9 @@ export const AuthorPreviewCard: React.FC<{
           </h3>
         )}
 
-        {role && (
+        {personTitle && (
           <p className="text-sm font-medium text-muted-foreground transition-colors group-hover:text-accent-foreground/80">
-            {role}
+            {personTitle}
           </p>
         )}
 

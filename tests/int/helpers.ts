@@ -29,12 +29,12 @@ export const createTestUser = (
     overrideAccess: true,
   })
 
-export const createTestAuthor = (
+export const createTestPerson = (
   payload: Payload,
   { name, slug }: { name: string; slug: string },
 ) =>
   payload.create({
-    collection: 'authors',
-    data: { name, role: 'Writer', slug } as never,
+    collection: 'people',
+    data: { name, affiliation: 'staff', position: 'staff-writer', slug },
     context: { disableRevalidate: true },
   })

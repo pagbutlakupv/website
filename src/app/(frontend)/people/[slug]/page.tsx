@@ -13,16 +13,21 @@ import { SiFacebook, SiInstagram, SiX } from '@icons-pack/react-simple-icons'
 
 import { Avatar } from '@/components/Avatar'
 import { ArticleCard } from '@/components/Articles/ArticleCard'
+import { IssueCard } from '@/components/Issues/IssueCard'
+import { MultimediaCard } from '@/components/Multimedia/MultimediaCard'
+import { getPersonTitle } from '@/utilities/credits'
 import { getServerSideURL } from '@/utilities/getURL'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { mergeTwitter } from '@/utilities/mergeTwitter'
 import { getPersonSchema } from '@/utilities/structuredData'
 
+export const revalidate = 600
+
 export async function generateStaticParams() {
   const payload = await getPayload({ config: configPromise })
 
-  const authors = await payload.find({
-    collection: 'authors',
+  const people = await payload.find({
+    collection: 'people',
     draft: false,
     limit: 1000,
     overrideAccess: false,
@@ -32,7 +37,7 @@ export async function generateStaticParams() {
     },
   })
 
-  return authors.docs.map(({ slug }) => ({ slug }))
+  return people.docs.map(({ slug }) => ({ slug }))
 }
 
 type Args = {
@@ -41,33 +46,35 @@ type Args = {
   }>
 }
 
-export default async function AuthorPage({ params: paramsPromise }: Args) {
+export default async function PersonPage({ params: paramsPromise }: Args) {
   const { slug = '' } = await paramsPromise
   const decodedSlug = decodeURIComponent(slug)
-  const url = `/authors/${decodedSlug}`
+  const url = `/people/${decodedSlug}`
 
-  const author = await queryAuthorBySlug({ slug: decodedSlug })
+  const person = await queryPersonBySlug({ slug: decodedSlug })
 
-  if (!author) {
-    const match = await queryAuthorBySlugPrefix({ slugPrefix: decodedSlug })
-    if (match) redirect(`/authors/${match.slug}`)
+  if (!person) {
+    const match = await queryPersonBySlugPrefix({ slugPrefix: decodedSlug })
+    if (match) redirect(`/people/${match.slug}`)
 
     return <PayloadRedirects url={url} />
   }
 
   const payload = await getPayload({ config: configPromise })
 
-  const articles = await payload.find({
-    collection: 'articles',
+  const creditedWorkQuery = {
     draft: false,
+    overrideAccess: false,
     pagination: false,
     sort: '-publishedAt',
-    where: {
-      authors: {
-        in: [author.id],
-      },
-    },
-  })
+    where: { 'credits.person': { equals: person.id } },
+  } as const
+
+  const [articles, multimedia, issues] = await Promise.all([
+    payload.find({ collection: 'articles', ...creditedWorkQuery }),
+    payload.find({ collection: 'multimedia', ...creditedWorkQuery }),
+    payload.find({ collection: 'issues', ...creditedWorkQuery }),
+  ])
 
   const normalizeUrl = (url?: string | null) => {
     if (!url) return null
@@ -77,27 +84,27 @@ export default async function AuthorPage({ params: paramsPromise }: Args) {
 
   const links = [
     {
-      href: normalizeUrl(author.socialLinks?.website),
+      href: normalizeUrl(person.socialLinks?.website),
       label: 'Website',
       icon: Globe,
     },
     {
-      href: normalizeUrl(author.socialLinks?.facebook),
+      href: normalizeUrl(person.socialLinks?.facebook),
       label: 'Facebook',
       icon: SiFacebook,
     },
     {
-      href: normalizeUrl(author.socialLinks?.x),
+      href: normalizeUrl(person.socialLinks?.x),
       label: 'X',
       icon: SiX,
     },
     {
-      href: normalizeUrl(author.socialLinks?.instagram),
+      href: normalizeUrl(person.socialLinks?.instagram),
       label: 'Instagram',
       icon: SiInstagram,
     },
     {
-      href: normalizeUrl(author.socialLinks?.linkedin),
+      href: normalizeUrl(person.socialLinks?.linkedin),
       label: 'LinkedIn',
       icon: LinkIcon,
     },
@@ -105,21 +112,21 @@ export default async function AuthorPage({ params: paramsPromise }: Args) {
 
   return (
     <div className="pt-12 pb-16">
-      <JsonLd data={getPersonSchema(author)} />
+      <JsonLd data={getPersonSchema(person)} />
       <PayloadRedirects disableNotFound url={url} />
 
-      {/* Author profile */}
+      {/* Person profile */}
       <div className="mx-auto max-w-3xl px-4 md:px-6">
         <div className="flex flex-col items-center text-center">
           <div className="mb-6">
-            <Avatar resource={author.avatar} className="h-32 w-32" size="128px" />
+            <Avatar resource={person.avatar} className="h-32 w-32" size="128px" />
           </div>
 
-          <h1 className="text-4xl font-bold">{author.name}</h1>
+          <h1 className="text-4xl font-bold">{person.name}</h1>
 
-          <p className="mt-2 text-muted-foreground">{author.role}</p>
+          <p className="mt-2 text-muted-foreground">{getPersonTitle(person)}</p>
 
-          {author.bio && <p className="mt-6 max-w-2xl">{author.bio}</p>}
+          {person.bio && <p className="mt-6 max-w-2xl">{person.bio}</p>}
 
           {links.length > 0 && (
             <div className="mt-6 flex items-center justify-center gap-4">
@@ -140,41 +147,63 @@ export default async function AuthorPage({ params: paramsPromise }: Args) {
         </div>
       </div>
 
-      {/* Articles */}
       {articles.docs.length > 0 && (
-        <section className="mx-auto mt-16 max-w-7xl px-4 md:px-6">
-          <div className="border-t pt-8">
-            <h2 className="mb-6 text-xl font-semibold">Articles</h2>
+        <CreditedWork title="Articles">
+          {articles.docs.map((article) => (
+            <ArticleCard key={article.id} doc={article} relationTo="articles" />
+          ))}
+        </CreditedWork>
+      )}
 
-            <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 md:grid-cols-3 md:gap-8">
-              {articles.docs.map((article) => {
-                if (typeof article === 'string') return null
+      {multimedia.docs.length > 0 && (
+        <CreditedWork title="Multimedia">
+          {multimedia.docs.map((item) => (
+            <MultimediaCard key={item.id} doc={item} />
+          ))}
+        </CreditedWork>
+      )}
 
-                return <ArticleCard key={article.id} doc={article} relationTo="articles" />
-              })}
-            </div>
-          </div>
-        </section>
+      {issues.docs.length > 0 && (
+        <CreditedWork title="Issues">
+          {issues.docs.map((issue) => (
+            <IssueCard key={issue.id} doc={issue} />
+          ))}
+        </CreditedWork>
       )}
     </div>
   )
 }
 
+const CreditedWork: React.FC<{ children: React.ReactNode; title: string }> = ({
+  children,
+  title,
+}) => (
+  <section className="mx-auto mt-16 max-w-7xl px-4 md:px-6">
+    <div className="border-t pt-8">
+      <h2 className="mb-6 text-xl font-semibold">{title}</h2>
+
+      <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 md:grid-cols-3 md:gap-8">
+        {children}
+      </div>
+    </div>
+  </section>
+)
+
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { slug = '' } = await paramsPromise
   const decodedSlug = decodeURIComponent(slug)
 
-  const author = await queryAuthorBySlug({ slug: decodedSlug })
+  const person = await queryPersonBySlug({ slug: decodedSlug })
 
-  if (!author) {
+  if (!person) {
     return { title: 'Pagbutlak' }
   }
 
-  const title = `${author.name} | Pagbutlak`
-  const description = author.bio ?? undefined
+  const title = `${person.name} | Pagbutlak`
+  const description = person.bio ?? undefined
   const avatarUrl =
-    author.avatar && typeof author.avatar === 'object' && author.avatar.url
-      ? `${getServerSideURL()}${author.avatar.url}`
+    person.avatar && typeof person.avatar === 'object' && person.avatar.url
+      ? `${getServerSideURL()}${person.avatar.url}`
       : undefined
 
   return {
@@ -183,7 +212,7 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
       description: description || '',
       images: avatarUrl ? [{ url: avatarUrl }] : undefined,
       title,
-      url: `/authors/${author.slug}`,
+      url: `/people/${person.slug}`,
     }),
     title,
     twitter: mergeTwitter({
@@ -194,13 +223,13 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   }
 }
 
-const queryAuthorBySlug = cache(async ({ slug }: { slug: string }) => {
+const queryPersonBySlug = cache(async ({ slug }: { slug: string }) => {
   const { isEnabled: draft } = await draftMode()
 
   const payload = await getPayload({ config: configPromise })
 
   const result = await payload.find({
-    collection: 'authors',
+    collection: 'people',
     draft,
     limit: 1,
     overrideAccess: draft,
@@ -215,10 +244,10 @@ const queryAuthorBySlug = cache(async ({ slug }: { slug: string }) => {
   return result.docs?.[0] || null
 })
 
-// Auto-completes partial slugs (e.g. "jane-" -> "jane-doe") when exactly one author matches.
+// Auto-completes partial slugs (e.g. "jane-" -> "jane-doe") when exactly one person matches.
 const MIN_SLUG_PREFIX_LENGTH = 4
 
-const queryAuthorBySlugPrefix = cache(async ({ slugPrefix }: { slugPrefix: string }) => {
+const queryPersonBySlugPrefix = cache(async ({ slugPrefix }: { slugPrefix: string }) => {
   if (slugPrefix.length < MIN_SLUG_PREFIX_LENGTH) return null
 
   const { isEnabled: draft } = await draftMode()
@@ -226,7 +255,7 @@ const queryAuthorBySlugPrefix = cache(async ({ slugPrefix }: { slugPrefix: strin
   const payload = await getPayload({ config: configPromise })
 
   const result = await payload.find({
-    collection: 'authors',
+    collection: 'people',
     draft,
     limit: 10,
     overrideAccess: draft,

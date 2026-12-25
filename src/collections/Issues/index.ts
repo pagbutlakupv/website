@@ -6,6 +6,7 @@ import { authenticated } from '@/access/authenticated'
 import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
 import { isAdmin } from '@/access/isAdmin'
 import { isAdminOrEditorOrOwner } from '@/access/isAdminOrEditorOrOwner'
+import { credits } from '@/fields/credits'
 import { setCreatedBy } from '@/hooks/setCreatedBy'
 import { preventUnauthorizedPublish } from '@/hooks/preventUnauthorizedPublish'
 
@@ -55,6 +56,7 @@ export const Issues: CollectionConfig<'issues'> = {
       name: 'description',
       type: 'textarea',
     },
+    credits(),
     {
       name: 'createdBy',
       type: 'relationship',

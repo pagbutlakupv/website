@@ -27,11 +27,12 @@ export default function Page() {
     notFound()
   }
 
-  const mockAuthor = {
+  const mockPerson = {
     id: 1,
     name: 'Juan Dela Cruz',
     slug: 'juan-dela-cruz',
-    role: 'Staff Writer',
+    affiliation: 'staff' as const,
+    position: 'staff-writer' as const,
     bio: 'Lorem ipsum dolor sit amet.',
     avatar: null,
     createdAt: new Date().toISOString(),
@@ -114,7 +115,7 @@ export default function Page() {
               slug: 'card-1',
               title: 'Card 1',
               meta: { description: 'This is the first card.' },
-              authors: [mockAuthor],
+              credits: [{ person: mockPerson, role: 'writer' }],
             }}
             relationTo="articles"
           />
@@ -124,7 +125,7 @@ export default function Page() {
               slug: 'card-2',
               title: 'Card 2',
               meta: { description: 'This is the second card.' },
-              authors: [mockAuthor],
+              credits: [{ person: mockPerson, role: 'writer' }],
             }}
             relationTo="articles"
           />
@@ -134,7 +135,7 @@ export default function Page() {
               slug: 'card-3',
               title: 'Card 3',
               meta: { description: 'This is the third card.' },
-              authors: [mockAuthor],
+              credits: [{ person: mockPerson, role: 'writer' }],
             }}
             relationTo="articles"
           />

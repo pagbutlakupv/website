@@ -48,15 +48,15 @@ export const Users: CollectionConfig = {
       saveToJWT: true,
     },
     {
-      name: 'author',
+      name: 'person',
       type: 'relationship',
       admin: {
         condition: (_data, _siblingData, { user }) => Boolean(user),
-        description: 'Link to a byline Author profile for credit purposes (optional).',
+        description: 'Link to their public profile in People (optional).',
         position: 'sidebar',
       },
       hasMany: false,
-      relationTo: 'authors',
+      relationTo: 'people',
     },
   ],
   timestamps: true,

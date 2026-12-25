@@ -69,7 +69,7 @@ export interface Config {
   collections: {
     pages: Page;
     articles: Article;
-    authors: Author;
+    people: Person;
     media: Media;
     categories: Category;
     multimedia: Multimedia;
@@ -95,7 +95,7 @@ export interface Config {
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
-    authors: AuthorsSelect<false> | AuthorsSelect<true>;
+    people: PeopleSelect<false> | PeopleSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     multimedia: MultimediaSelect<false> | MultimediaSelect<true>;
@@ -268,7 +268,24 @@ export interface Article {
     description?: string | null;
   };
   publishedAt?: string | null;
-  authors: (number | Author)[];
+  /**
+   * People who worked on this. At least one writer is required.
+   */
+  credits: {
+    person: number | Person;
+    role:
+      | 'writer'
+      | 'editor'
+      | 'researcher'
+      | 'photographer'
+      | 'videographer'
+      | 'video-editor'
+      | 'presenter'
+      | 'illustrator'
+      | 'graphic-artist'
+      | 'layout-artist';
+    id?: string | null;
+  }[];
   createdBy?: (number | null) | User;
   readingTimeMinutes?: number | null;
   /**
@@ -427,12 +444,56 @@ export interface Category {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "authors".
+ * via the `definition` "people".
  */
-export interface Author {
+export interface Person {
   id: number;
   name: string;
-  role: string;
+  /**
+   * Contributors are people from outside the publication.
+   */
+  affiliation: 'staff' | 'contributor';
+  /**
+   * Required for staff. Determines their group on the staff page.
+   */
+  position?:
+    | (
+        | 'editor-in-chief'
+        | 'associate-editor'
+        | 'managing-editor'
+        | 'news-editor'
+        | 'features-editor'
+        | 'opinion-editor'
+        | 'kultura-editor'
+        | 'multimedia-editor'
+        | 'creative-director'
+        | 'staff-writer'
+        | 'staff-photographer'
+        | 'staff-videographer'
+        | 'staff-artist'
+        | 'layout-artist'
+      )
+    | null;
+  /**
+   * The outside organization they belong to, if any.
+   */
+  organization?: string | null;
+  specializations?:
+    | (
+        | 'writing'
+        | 'editing'
+        | 'photography'
+        | 'videography'
+        | 'illustration'
+        | 'graphic-design'
+        | 'layout'
+        | 'research'
+      )[]
+    | null;
+  /**
+   * Inactive staff are hidden from the staff page but keep their profile.
+   */
+  isActive?: boolean | null;
   bio?: string | null;
   avatar?: (number | null) | Media;
   socialLinks?: {
@@ -459,9 +520,9 @@ export interface User {
   name?: string | null;
   role?: ('admin' | 'editor' | 'writer') | null;
   /**
-   * Link to a byline Author profile for credit purposes (optional).
+   * Link to their public profile in People (optional).
    */
-  author?: (number | null) | Author;
+  person?: (number | null) | Person;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -842,6 +903,26 @@ export interface Multimedia {
   categories?: (number | Category)[] | null;
   relatedMultimedia?: (number | Multimedia)[] | null;
   publishedAt?: string | null;
+  /**
+   * People who worked on this.
+   */
+  credits?:
+    | {
+        person: number | Person;
+        role:
+          | 'writer'
+          | 'editor'
+          | 'researcher'
+          | 'photographer'
+          | 'videographer'
+          | 'video-editor'
+          | 'presenter'
+          | 'illustrator'
+          | 'graphic-artist'
+          | 'layout-artist';
+        id?: string | null;
+      }[]
+    | null;
   createdBy?: (number | null) | User;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
@@ -864,6 +945,26 @@ export interface Issue {
   coverImage: number | Media;
   pdf: number | Media;
   description?: string | null;
+  /**
+   * People who worked on this.
+   */
+  credits?:
+    | {
+        person: number | Person;
+        role:
+          | 'writer'
+          | 'editor'
+          | 'researcher'
+          | 'photographer'
+          | 'videographer'
+          | 'video-editor'
+          | 'presenter'
+          | 'illustrator'
+          | 'graphic-artist'
+          | 'layout-artist';
+        id?: string | null;
+      }[]
+    | null;
   createdBy?: (number | null) | User;
   publishedAt?: string | null;
   updatedAt: string;
@@ -942,7 +1043,23 @@ export interface Search {
   };
   section?: ('news' | 'opinion' | 'feature' | 'kultura') | null;
   slug?: string | null;
-  authors?: (number | Author)[] | null;
+  credits?:
+    | {
+        person?: (number | null) | Person;
+        role:
+          | 'writer'
+          | 'editor'
+          | 'researcher'
+          | 'photographer'
+          | 'videographer'
+          | 'video-editor'
+          | 'presenter'
+          | 'illustrator'
+          | 'graphic-artist'
+          | 'layout-artist';
+        id?: string | null;
+      }[]
+    | null;
   publishedAt?: string | null;
   readingTimeMinutes?: number | null;
   meta?: {
@@ -1086,8 +1203,8 @@ export interface PayloadLockedDocument {
         value: number | Article;
       } | null)
     | ({
-        relationTo: 'authors';
-        value: number | Author;
+        relationTo: 'people';
+        value: number | Person;
       } | null)
     | ({
         relationTo: 'media';
@@ -1332,7 +1449,13 @@ export interface ArticlesSelect<T extends boolean = true> {
         description?: T;
       };
   publishedAt?: T;
-  authors?: T;
+  credits?:
+    | T
+    | {
+        person?: T;
+        role?: T;
+        id?: T;
+      };
   createdBy?: T;
   readingTimeMinutes?: T;
   generateSlug?: T;
@@ -1343,11 +1466,15 @@ export interface ArticlesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "authors_select".
+ * via the `definition` "people_select".
  */
-export interface AuthorsSelect<T extends boolean = true> {
+export interface PeopleSelect<T extends boolean = true> {
   name?: T;
-  role?: T;
+  affiliation?: T;
+  position?: T;
+  organization?: T;
+  specializations?: T;
+  isActive?: T;
   bio?: T;
   avatar?: T;
   socialLinks?:
@@ -1498,6 +1625,13 @@ export interface MultimediaSelect<T extends boolean = true> {
   categories?: T;
   relatedMultimedia?: T;
   publishedAt?: T;
+  credits?:
+    | T
+    | {
+        person?: T;
+        role?: T;
+        id?: T;
+      };
   createdBy?: T;
   generateSlug?: T;
   slug?: T;
@@ -1516,6 +1650,13 @@ export interface IssuesSelect<T extends boolean = true> {
   coverImage?: T;
   pdf?: T;
   description?: T;
+  credits?:
+    | T
+    | {
+        person?: T;
+        role?: T;
+        id?: T;
+      };
   createdBy?: T;
   publishedAt?: T;
   updatedAt?: T;
@@ -1529,7 +1670,7 @@ export interface IssuesSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   role?: T;
-  author?: T;
+  person?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -1735,7 +1876,13 @@ export interface SearchSelect<T extends boolean = true> {
   doc?: T;
   section?: T;
   slug?: T;
-  authors?: T;
+  credits?:
+    | T
+    | {
+        person?: T;
+        role?: T;
+        id?: T;
+      };
   publishedAt?: T;
   readingTimeMinutes?: T;
   meta?:

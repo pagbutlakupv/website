@@ -3,7 +3,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
 
-const getAuthorsSitemap = unstable_cache(
+const getPeopleSitemap = unstable_cache(
   async () => {
     const payload = await getPayload({ config })
     const SITE_URL =
@@ -12,7 +12,7 @@ const getAuthorsSitemap = unstable_cache(
       'https://example.com'
 
     const results = await payload.find({
-      collection: 'authors',
+      collection: 'people',
       overrideAccess: false,
       depth: 0,
       limit: 1000,
@@ -27,24 +27,24 @@ const getAuthorsSitemap = unstable_cache(
 
     const sitemap = results.docs
       ? results.docs
-          .filter((author) => Boolean(author?.slug))
-          .map((author) => ({
-            loc: `${SITE_URL}/authors/${author?.slug}`,
-            lastmod: author.updatedAt || dateFallback,
+          .filter((person) => Boolean(person?.slug))
+          .map((person) => ({
+            loc: `${SITE_URL}/people/${person?.slug}`,
+            lastmod: person.updatedAt || dateFallback,
           }))
       : []
 
     return sitemap
   },
-  ['authors-sitemap'],
+  ['people-sitemap'],
   {
-    tags: ['authors-sitemap'],
+    tags: ['people-sitemap'],
     revalidate: 600,
   },
 )
 
 export async function GET() {
-  const sitemap = await getAuthorsSitemap()
+  const sitemap = await getPeopleSitemap()
 
   return getServerSideSitemap(sitemap)
 }

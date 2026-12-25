@@ -28,7 +28,7 @@ export default async function Page() {
       meta: true,
       heroImage: true,
       publishedAt: true,
-      authors: true,
+      credits: true,
     },
   })
 
