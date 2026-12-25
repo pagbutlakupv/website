@@ -29,7 +29,8 @@ describe('getMediaUrl', () => {
     )
   })
 
-  it('prepends the client-side base url to a relative path', () => {
-    expect(getMediaUrl('/media/image.jpg')).toMatch(/^https?:\/\/.+\/media\/image\.jpg$/)
+  it('keeps local paths relative', () => {
+    expect(getMediaUrl('/media/image.jpg')).toBe('/media/image.jpg')
+    expect(getMediaUrl('/media/image.jpg', 'abc123')).toBe('/media/image.jpg?abc123')
   })
 })
