@@ -119,4 +119,40 @@ describe('Credits', () => {
 
     await payload.delete({ collection: 'articles', id: article.id, context })
   })
+
+  it('blocks deleting the only writer of a published article', async () => {
+    const soleWriter = await createTestPerson(payload, { name: 'Sole', slug: 'sole-writer' })
+    const article = await payload.create({
+      collection: 'articles',
+      context,
+      data: {
+        title: 'Sole Writer Article',
+        slug: 'sole-writer-article',
+        section: 'news',
+        content,
+        credits: [{ person: soleWriter.id, role: 'writer' }],
+        _status: 'published',
+      },
+    })
+    const deleteSoleWriter = () =>
+      payload.delete({ collection: 'people', id: soleWriter.id, context })
+
+    await expect(deleteSoleWriter()).rejects.toThrow(/Sole Writer Article/)
+
+    await payload.update({
+      collection: 'articles',
+      id: article.id,
+      context,
+      data: {
+        credits: [
+          { person: soleWriter.id, role: 'writer' },
+          { person: personId, role: 'writer' },
+        ],
+      },
+    })
+
+    await expect(deleteSoleWriter()).resolves.toMatchObject({ id: soleWriter.id })
+
+    await payload.delete({ collection: 'articles', id: article.id, context })
+  })
 })
