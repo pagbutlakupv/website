@@ -4,6 +4,8 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 
 import type { Person } from '@/payload-types'
 
+const BYLINE_LISTING_PATHS = ['/', '/articles', '/news', '/features', '/opinion', '/kultura']
+
 // Dynamic routes only match by their file path, so they need the route group
 const revalidatePeoplePages = () => {
   revalidatePath('/people')
@@ -15,6 +17,13 @@ const revalidatePeoplePages = () => {
   revalidatePath('/(frontend)/articles/[slug]', 'page')
   revalidatePath('/(frontend)/multimedia/[slug]', 'page')
   revalidatePath('/(frontend)/issues/[volume]/[issueNumber]', 'page')
+
+  // Listings show bylines on article cards
+  BYLINE_LISTING_PATHS.forEach((path) => revalidatePath(path))
+  revalidatePath('/(frontend)/articles/page/[pageNumber]', 'page')
+  revalidatePath('/(frontend)/categories/[slug]', 'page')
+  revalidatePath('/(frontend)/categories/[slug]/page/[pageNumber]', 'page')
+  revalidatePath('/(frontend)/[slug]', 'page')
 }
 
 export const revalidatePerson: CollectionAfterChangeHook<Person> = ({
