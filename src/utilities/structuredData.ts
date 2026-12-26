@@ -62,6 +62,7 @@ export const getWebSiteSchema = () => {
 
 export const getArticleSchema = (article: Partial<Article>) => {
   const imageUrl = absoluteMediaUrl(article.heroImage)
+  const writers = getPeopleByRole({ credits: article.credits, role: 'writer' })
 
   return {
     '@context': 'https://schema.org',
@@ -71,7 +72,10 @@ export const getArticleSchema = (article: Partial<Article>) => {
     ...(article.publishedAt ? { datePublished: article.publishedAt } : {}),
     dateModified: article.updatedAt || article.publishedAt,
     ...(article.meta?.description ? { description: article.meta.description } : {}),
-    author: getPeopleByRole({ credits: article.credits, role: 'writer' }).map(getPersonNode),
+    author:
+      writers.length > 0
+        ? writers.map(getPersonNode)
+        : { '@type': 'Organization', name: SITE_NAME, url: getServerSideURL() },
     publisher: {
       '@type': 'Organization',
       name: SITE_NAME,
