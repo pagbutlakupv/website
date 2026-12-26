@@ -1,6 +1,7 @@
 import { getPayload } from 'payload'
 import type { Payload } from 'payload'
 import config from '@/payload.config'
+import type { Article } from '@/payload-types'
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
@@ -67,21 +68,34 @@ describe('People', () => {
 })
 
 describe('Credits', () => {
-  it('requires at least one writer to publish an article', async () => {
-    await expect(
+  it('publishes articles without a writer', async () => {
+    const createArticle = (slug: string, credits?: Article['credits']) =>
       payload.create({
         collection: 'articles',
         context,
-        data: {
-          title: 'No Writer',
-          slug: 'no-writer',
-          section: 'news',
-          content,
-          credits: [{ person: personId, role: 'photographer' }],
-          _status: 'published',
-        },
-      }),
-    ).rejects.toThrow(/Credits/)
+        data: { title: slug, slug, section: 'news', content, credits, _status: 'published' },
+      })
+
+    const articles = await Promise.all([
+      createArticle('no-credits'),
+      createArticle('no-writer', [{ person: personId, role: 'photographer' }]),
+    ])
+
+    expect(articles.map(({ _status }) => _status)).toEqual(['published', 'published'])
+
+    // An article without a writer must not block deleting the other people it credits
+    const photographer = await createTestPerson(payload, { name: 'Other', slug: 'other-photog' })
+    await payload.update({
+      collection: 'articles',
+      id: articles[1].id,
+      context,
+      data: { credits: [{ person: photographer.id, role: 'photographer' }] },
+    })
+    await expect(
+      payload.delete({ collection: 'people', id: photographer.id, context }),
+    ).resolves.toMatchObject({ id: photographer.id })
+
+    for (const { id } of articles) await payload.delete({ collection: 'articles', id, context })
   })
 
   it('finds articles by any credited person and syncs credits to search', async () => {
@@ -126,7 +140,9 @@ describe('Credits', () => {
       depth: 0,
     })
     expect(edited.title).toBe('Corrected')
-    expect(edited.credits.map(({ person, role }) => [person, role])).toEqual([[personId, 'writer']])
+    expect(edited.credits?.map(({ person, role }) => [person, role])).toEqual([
+      [personId, 'writer'],
+    ])
 
     await payload.delete({ collection: 'articles', id: article.id, context })
   })
@@ -198,7 +214,7 @@ describe('Credits', () => {
         depth: 0,
       })
 
-      return credits.map(({ person, role }) => [person, role])
+      return credits?.map(({ person, role }) => [person, role])
     }
 
     const blocked = await bulkDelete([writerA.id, writerB.id, photographer.id])

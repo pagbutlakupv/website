@@ -269,23 +269,25 @@ export interface Article {
   };
   publishedAt?: string | null;
   /**
-   * People who worked on this. At least one writer is required.
+   * People who worked on this. Credit the writer unless the article is unsigned, such as live updates.
    */
-  credits: {
-    person: number | Person;
-    role:
-      | 'writer'
-      | 'editor'
-      | 'researcher'
-      | 'photographer'
-      | 'videographer'
-      | 'video-editor'
-      | 'presenter'
-      | 'illustrator'
-      | 'graphic-artist'
-      | 'layout-artist';
-    id?: string | null;
-  }[];
+  credits?:
+    | {
+        person: number | Person;
+        role:
+          | 'writer'
+          | 'editor'
+          | 'researcher'
+          | 'photographer'
+          | 'videographer'
+          | 'video-editor'
+          | 'presenter'
+          | 'illustrator'
+          | 'graphic-artist'
+          | 'layout-artist';
+        id?: string | null;
+      }[]
+    | null;
   createdBy?: (number | null) | User;
   readingTimeMinutes?: number | null;
   /**

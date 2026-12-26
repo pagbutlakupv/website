@@ -49,6 +49,16 @@ describe('getArticleSchema', () => {
       },
     ])
   })
+
+  it('credits the publication when there is no writer', () => {
+    const schema = getArticleSchema({ title: 'Unsigned', credits: [] } as Partial<Article>)
+
+    expect(schema.author).toEqual({
+      '@type': 'Organization',
+      name: 'Pagbutlak',
+      url: 'http://localhost:3000',
+    })
+  })
 })
 
 describe('getVideoObjectSchema', () => {

@@ -15,7 +15,7 @@ import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { Credits } from '@/components/Credits'
 import { PersonPreviewCard } from '@/components/People/PersonPreviewCard'
-import { getPeopleByRole } from '@/utilities/credits'
+import { getPeopleByRole, groupCreditsByRole } from '@/utilities/credits'
 
 export async function generateStaticParams() {
   const payload = await getPayload({ config: configPromise })
@@ -55,6 +55,9 @@ export default async function ArticlePage({ params: paramsPromise }: Args) {
     return <PayloadRedirects url={url} />
   }
 
+  const writers = getPeopleByRole({ credits: article.credits, role: 'writer' })
+  const hasCredits = groupCreditsByRole(article.credits).length > 0
+
   return (
     <article className="pt-12 pb-16">
       <PageClient />
@@ -72,14 +75,16 @@ export default async function ArticlePage({ params: paramsPromise }: Args) {
 
         <RichText data={article.content} enableGutter={false} />
 
-        <hr className="my-12 border-border" />
+        {hasCredits && <hr className="my-12 border-border" />}
 
         {/* Writers */}
-        <div className="space-y-4">
-          {getPeopleByRole({ credits: article.credits, role: 'writer' }).map((person) => (
-            <PersonPreviewCard key={person.id} doc={person} />
-          ))}
-        </div>
+        {writers.length > 0 && (
+          <div className="space-y-4">
+            {writers.map((person) => (
+              <PersonPreviewCard key={person.id} doc={person} />
+            ))}
+          </div>
+        )}
 
         {/* Everyone else who worked on the article */}
         <Credits

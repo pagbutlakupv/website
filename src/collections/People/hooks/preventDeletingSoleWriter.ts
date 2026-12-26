@@ -19,7 +19,7 @@ export const preventDeletingSoleWriter: CollectionBeforeDeleteHook = async ({ id
   })
 
   const soleWriterArticles = creditedArticles.filter(({ credits }) => {
-    const writerIds = credits
+    const writerIds = (credits ?? [])
       .filter(({ person, role }) => role === 'writer' && person)
       .map(({ person }) => String(person))
 

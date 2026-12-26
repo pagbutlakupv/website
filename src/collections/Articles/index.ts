@@ -196,7 +196,10 @@ export const Articles: CollectionConfig<'articles'> = {
         ],
       },
     },
-    credits({ isWriterRequired: true }),
+    credits({
+      description:
+        'People who worked on this. Credit the writer unless the article is unsigned, such as live updates.',
+    }),
     {
       name: 'createdBy',
       type: 'relationship',
