@@ -5,12 +5,12 @@ import { getServerSideURL } from './getURL'
 
 const SITE_NAME = 'Pagbutlak'
 
-const absoluteMediaUrl = (media?: Media | number | null): string | undefined => {
-  if (!media || typeof media !== 'object') return undefined
-  return getMediaUrl(media.url)
-}
+const absoluteUrl = (path: string) => new URL(path, getServerSideURL()).toString()
 
-const absoluteUrl = (path: string) => `${getServerSideURL()}${path}`
+const absoluteMediaUrl = (media?: Media | number | null): string | undefined => {
+  if (!media || typeof media !== 'object' || !media.url) return undefined
+  return absoluteUrl(getMediaUrl(media.url))
+}
 
 export const getOrganizationSchema = (footer?: Footer | null) => {
   const sameAs = [
@@ -142,7 +142,7 @@ export const getIssueSchema = (issue: Partial<Issue>) => {
 export const getVideoObjectSchema = (item: Partial<Multimedia>) => {
   const thumbnailUrl =
     absoluteMediaUrl(item.thumbnail) ||
-    (item.autoThumbnailUrl ? getMediaUrl(item.autoThumbnailUrl) : undefined)
+    (item.autoThumbnailUrl ? absoluteUrl(item.autoThumbnailUrl) : undefined)
   const videoUrl = item.links?.[0]?.url
 
   return {

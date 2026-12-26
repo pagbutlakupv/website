@@ -26,6 +26,8 @@ const contentSecurityPolicy = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
+    localPatterns: [{ pathname: '/api/media/file/**' }, { pathname: '/_next/static/media/**' }],
+    qualities: [100],
     remotePatterns: [
       ...[NEXT_PUBLIC_SERVER_URL /* 'https://example.com' */].map((item) => {
         const url = new URL(item)
@@ -37,16 +39,10 @@ const nextConfig = {
       }),
     ],
   },
-  webpack: (webpackConfig) => {
-    webpackConfig.resolve.extensionAlias = {
-      '.cjs': ['.cts', '.cjs'],
-      '.js': ['.ts', '.tsx', '.js', '.jsx'],
-      '.mjs': ['.mts', '.mjs'],
-    }
-
-    return webpackConfig
-  },
   reactStrictMode: true,
+  // Keep `next dev` from editing AGENTS.md, which already points to the bundled Next.js docs
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   output: 'standalone',
   // Allows a one-off `pnpm build` to write to a separate output directory (e.g. `BUILD_DIR=.next-verify`)
   distDir: process.env.BUILD_DIR || '.next',
