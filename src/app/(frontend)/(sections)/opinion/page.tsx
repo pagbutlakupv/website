@@ -7,7 +7,7 @@ export const dynamic = 'force-static'
 export const revalidate = 600
 
 export default function Page() {
-  return <SectionArchive section="opinion" sectionLabel="Opinion" />
+  return <SectionArchive section="opinion" sectionLabel="Opinion" basePath="/opinion" />
 }
 
 export function generateMetadata(): Metadata {
