@@ -39,4 +39,15 @@ test.describe('Frontend golden path', () => {
 
     await expect(resultLink).toBeVisible()
   })
+
+  for (const path of ['/missing', '/missing/nested', '/articles/missing/nested']) {
+    test(`${path} shows the custom 404 page`, async ({ page }) => {
+      const response = await page.goto(path)
+
+      expect(response?.status()).toBe(404)
+      await expect(
+        page.getByRole('heading', { name: 'This page has gone off the record.' }),
+      ).toBeVisible()
+    })
+  }
 })
