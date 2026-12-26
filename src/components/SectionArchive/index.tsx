@@ -25,6 +25,7 @@ export async function SectionArchive({ section, sectionLabel, basePath, page = 1
     limit: SECTION_ARTICLE_LIMIT,
     page,
     overrideAccess: false,
+    sort: '-publishedAt',
     where: {
       section: { equals: section },
       _status: { equals: 'published' },
