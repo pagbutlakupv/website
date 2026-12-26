@@ -5,6 +5,7 @@ import { select } from 'payload/shared'
 import { isAdminOrEditor } from '@/access/isAdminOrEditor'
 import { AFFILIATIONS, SPECIALIZATIONS, STAFF_POSITIONS } from '@/constants/people'
 import { preventDeletingSoleWriter } from './hooks/preventDeletingSoleWriter'
+import { removeCredits } from './hooks/removeCredits'
 import { revalidateDelete, revalidatePerson } from './hooks/revalidatePerson'
 
 export const People: CollectionConfig<'people'> = {
@@ -143,6 +144,6 @@ export const People: CollectionConfig<'people'> = {
   hooks: {
     afterChange: [revalidatePerson],
     afterDelete: [revalidateDelete],
-    beforeDelete: [preventDeletingSoleWriter],
+    beforeDelete: [preventDeletingSoleWriter, removeCredits],
   },
 }

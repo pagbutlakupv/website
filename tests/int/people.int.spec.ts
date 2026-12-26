@@ -117,6 +117,17 @@ describe('Credits', () => {
     expect((await payload.find({ collection: 'articles', where })).docs).toEqual([])
     expect((await payload.find({ collection: 'search', where })).docs).toEqual([])
 
+    // The leftover credits must stay valid, so unrelated edits still save
+    const edited = await payload.update({
+      collection: 'articles',
+      id: article.id,
+      context,
+      data: { title: 'Corrected', _status: 'published' },
+      depth: 0,
+    })
+    expect(edited.title).toBe('Corrected')
+    expect(edited.credits.map(({ person, role }) => [person, role])).toEqual([[personId, 'writer']])
+
     await payload.delete({ collection: 'articles', id: article.id, context })
   })
 
@@ -152,6 +163,45 @@ describe('Credits', () => {
     })
 
     await expect(deleteSoleWriter()).resolves.toMatchObject({ id: soleWriter.id })
+
+    await payload.delete({ collection: 'articles', id: article.id, context })
+  })
+
+  it('keeps draft changes unpublished when a credited person is deleted', async () => {
+    const photographer = await createTestPerson(payload, { name: 'Draft', slug: 'draft-photog' })
+    const article = await payload.create({
+      collection: 'articles',
+      context,
+      data: {
+        title: 'Published Title',
+        slug: 'pending-draft',
+        section: 'news',
+        content,
+        credits: [
+          { person: personId, role: 'writer' },
+          { person: photographer.id, role: 'photographer' },
+        ],
+        _status: 'published',
+      },
+    })
+    const findArticle = (draft: boolean) =>
+      payload.findByID({ collection: 'articles', id: article.id, depth: 0, draft })
+
+    await payload.update({
+      collection: 'articles',
+      id: article.id,
+      context,
+      data: { title: 'Draft Title' },
+      draft: true,
+    })
+    await payload.delete({ collection: 'people', id: photographer.id, context })
+
+    const [published, draft] = await Promise.all([findArticle(false), findArticle(true)])
+
+    expect(published.title).toBe('Published Title')
+    expect(draft.title).toBe('Draft Title')
+    expect(published.credits).toHaveLength(1)
+    expect(draft.credits).toHaveLength(1)
 
     await payload.delete({ collection: 'articles', id: article.id, context })
   })
