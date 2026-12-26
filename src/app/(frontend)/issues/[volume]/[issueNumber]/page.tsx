@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { Download } from 'lucide-react'
+import { Credits } from '@/components/Credits'
 import { JsonLd } from '@/components/JsonLd'
 import { Media } from '@/components/Media'
 import { PDFViewer } from '@/components/PDFViewer'
@@ -15,6 +16,8 @@ import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 import React, { cache } from 'react'
+
+export const revalidate = 600
 
 type Args = {
   params: Promise<{
@@ -83,6 +86,8 @@ export default async function IssuePage({ params: paramsPromise }: Args) {
                 <p>{item.description}</p>
               </div>
             )}
+
+            <Credits className="mb-6" credits={item.credits} />
 
             {pdfUrl && (
               <Button asChild>

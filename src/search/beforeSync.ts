@@ -1,4 +1,5 @@
 import { BeforeSync, DocToSync } from '@payloadcms/plugin-search/types'
+import type { Credits } from '@/utilities/credits'
 import { getReadingTimeMinutes } from '@/utilities/readingTime'
 
 export const beforeSyncWithSearch: BeforeSync = async ({ req, originalDoc, searchDoc }) => {
@@ -6,13 +7,13 @@ export const beforeSyncWithSearch: BeforeSync = async ({ req, originalDoc, searc
     doc: { relationTo: collection },
   } = searchDoc
 
-  const { slug, id, categories, authors, title, meta, heroImage, publishedAt, content, section } =
+  const { slug, id, categories, credits, title, meta, heroImage, publishedAt, content, section } =
     originalDoc
 
   const modifiedDoc: DocToSync = {
     ...searchDoc,
     slug,
-    authors,
+    credits: normalizeCredits(credits),
     publishedAt,
     section,
     readingTimeMinutes: getReadingTimeMinutes(content),
@@ -64,3 +65,12 @@ export const beforeSyncWithSearch: BeforeSync = async ({ req, originalDoc, searc
 
   return modifiedDoc
 }
+
+// Row ids are dropped so the search doc gets its own rows
+const normalizeCredits = (credits?: Credits) =>
+  (credits ?? [])
+    .map(({ person, role }) => ({
+      person: person && typeof person === 'object' ? person.id : person,
+      role,
+    }))
+    .filter(({ person }) => Boolean(person))

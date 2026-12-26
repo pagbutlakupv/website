@@ -7,12 +7,10 @@ import React from 'react'
 import { Media } from '@/components/Media'
 import { Badge } from '../../ui/badge'
 import { CardMeta } from '@/components/CardMeta'
-import { formatAuthors } from '@/utilities/formatAuthors'
+import { formatByline } from '@/utilities/credits'
 import { formatReadableDate } from '@/utilities/formatReadableDate'
 import { formatReadingTime } from '@/utilities/readingTime'
 import type { Article, Search } from '@/payload-types'
-
-type CardAuthorData = NonNullable<NonNullable<Article['authors']>[number]>
 
 export type CardCategoryData = {
   id: string | number
@@ -26,14 +24,13 @@ export type ArticleCardDoc = Pick<
   | 'meta'
   | 'heroImage'
   | 'title'
-  | 'authors'
+  | 'credits'
   | 'publishedAt'
   | 'readingTimeMinutes'
 >
 
-export type SearchCardDoc = Pick<Search, 'slug' | 'categories' | 'meta' | 'title'> & {
+export type SearchCardDoc = Pick<Search, 'slug' | 'categories' | 'meta' | 'title' | 'credits'> & {
   publishedAt?: string | null
-  authors?: CardAuthorData[] | null
   readingTimeMinutes?: number | null
 }
 
@@ -83,7 +80,7 @@ export const ArticleCard: React.FC<{
   const { card, link } = useClickableCard({})
   const { className, doc, relationTo, showCategories, title: titleFromProps } = props
 
-  const { slug, meta, title, authors, publishedAt, readingTimeMinutes } = doc || {}
+  const { slug, meta, title, credits, publishedAt, readingTimeMinutes } = doc || {}
 
   const categories = doc ? normalizeCategories(doc.categories) : []
   const { description } = meta || {}
@@ -91,7 +88,7 @@ export const ArticleCard: React.FC<{
 
   const titleToUse = titleFromProps || title
   const sanitizedDescription = description?.replace(/\s/g, ' ') // replace non-breaking space with white space
-  const authorLabel = authors ? formatAuthors(authors) : ''
+  const byline = formatByline(credits)
   const readingTimeLabel = formatReadingTime(readingTimeMinutes)
   const href = `/${relationTo}/${slug}`
 
@@ -139,7 +136,7 @@ export const ArticleCard: React.FC<{
         <CardMeta
           className="text-xs text-muted-foreground my-2"
           items={[
-            authorLabel && <span className="font-medium">{authorLabel}</span>,
+            byline && <span className="font-medium">{byline}</span>,
             publishedAt && formatReadableDate(publishedAt),
             readingTimeLabel,
           ]}

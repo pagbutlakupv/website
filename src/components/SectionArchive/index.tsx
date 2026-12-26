@@ -33,7 +33,7 @@ export async function SectionArchive({ section, sectionLabel, page = 1 }: Props)
       meta: true,
       heroImage: true,
       publishedAt: true,
-      authors: true,
+      credits: true,
     },
   })
 

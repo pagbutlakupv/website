@@ -1,6 +1,6 @@
 import type { RequiredDataFromCollectionSlug } from 'payload'
 
-import type { Category } from '@/payload-types'
+import type { Category, Person } from '@/payload-types'
 
 const slugify = (title: string) =>
   title
@@ -110,8 +110,12 @@ export const MULTIMEDIA_RELATED: Record<string, string[]> = {
 
 export function generateSeedMultimedia({
   categories,
+  videoEditor,
+  videographer,
 }: {
   categories: Category[]
+  videoEditor: Person
+  videographer: Person
 }): RequiredDataFromCollectionSlug<'multimedia'>[] {
   const categoryIdsByTitle = new Map(categories.map((category) => [category.title, category.id]))
 
@@ -122,6 +126,10 @@ export function generateSeedMultimedia({
     publishedAt,
     slug: slugify(title),
     _status: 'published',
+    credits: [
+      { person: videographer.id, role: 'videographer' },
+      { person: videoEditor.id, role: 'video-editor' },
+    ],
     categories: (MULTIMEDIA_CATEGORIES[title] ?? [])
       .map((categoryTitle) => categoryIdsByTitle.get(categoryTitle))
       .filter((id): id is number => id !== undefined),

@@ -1,5 +1,7 @@
-import type { Article, Author, Footer, Issue, Media, Multimedia, Page } from '@/payload-types'
+import type { Article, Footer, Issue, Media, Multimedia, Page, Person } from '@/payload-types'
 
+import { getPersonTitle, getPeopleByRole, groupCreditsByRole } from './credits'
+import type { Credits } from './credits'
 import { getMediaUrl } from './getMediaUrl'
 import { getServerSideURL } from './getURL'
 
@@ -10,6 +12,19 @@ const absoluteUrl = (path: string) => new URL(path, getServerSideURL()).toString
 const absoluteMediaUrl = (media?: Media | number | null): string | undefined => {
   if (!media || typeof media !== 'object' || !media.url) return undefined
   return absoluteUrl(getMediaUrl(media.url))
+}
+
+const getPersonNode = ({ name, slug }: Person) => ({
+  '@type': 'Person',
+  name,
+  url: absoluteUrl(`/people/${slug}`),
+})
+
+const getContributorNodes = (credits?: Credits) => {
+  const people = groupCreditsByRole(credits).flatMap((group) => group.people)
+  const uniquePeople = [...new Map(people.map((person) => [person.id, person])).values()]
+
+  return uniquePeople.length > 0 ? { contributor: uniquePeople.map(getPersonNode) } : {}
 }
 
 export const getOrganizationSchema = (footer?: Footer | null) => {
@@ -56,13 +71,7 @@ export const getArticleSchema = (article: Partial<Article>) => {
     ...(article.publishedAt ? { datePublished: article.publishedAt } : {}),
     dateModified: article.updatedAt || article.publishedAt,
     ...(article.meta?.description ? { description: article.meta.description } : {}),
-    author: (article.authors ?? [])
-      .filter((author): author is Author => typeof author === 'object')
-      .map((author) => ({
-        '@type': 'Person',
-        name: author.name,
-        url: absoluteUrl(`/authors/${author.slug}`),
-      })),
+    author: getPeopleByRole({ credits: article.credits, role: 'writer' }).map(getPersonNode),
     publisher: {
       '@type': 'Organization',
       name: SITE_NAME,
@@ -88,25 +97,26 @@ export const getPageSchema = (page: Partial<Page>) => {
   }
 }
 
-export const getPersonSchema = (author: Partial<Author>) => {
-  const imageUrl = absoluteMediaUrl(author.avatar)
+export const getPersonSchema = (person: Partial<Person>) => {
+  const imageUrl = absoluteMediaUrl(person.avatar)
+  const jobTitle = person.affiliation === 'staff' ? getPersonTitle(person) : undefined
 
   const sameAs = [
-    author.socialLinks?.website,
-    author.socialLinks?.facebook,
-    author.socialLinks?.x,
-    author.socialLinks?.instagram,
-    author.socialLinks?.linkedin,
+    person.socialLinks?.website,
+    person.socialLinks?.facebook,
+    person.socialLinks?.x,
+    person.socialLinks?.instagram,
+    person.socialLinks?.linkedin,
   ].filter((url): url is string => Boolean(url))
 
   return {
     '@context': 'https://schema.org',
     '@type': 'Person',
-    name: author.name,
-    ...(author.role ? { jobTitle: author.role } : {}),
-    ...(author.bio ? { description: author.bio } : {}),
+    name: person.name,
+    ...(jobTitle ? { jobTitle } : {}),
+    ...(person.bio ? { description: person.bio } : {}),
     ...(imageUrl ? { image: imageUrl } : {}),
-    url: absoluteUrl(`/authors/${author.slug}`),
+    url: absoluteUrl(`/people/${person.slug}`),
     ...(sameAs.length > 0 ? { sameAs } : {}),
   }
 }
@@ -122,6 +132,7 @@ export const getIssueSchema = (issue: Partial<Issue>) => {
     ...(issue.description ? { description: issue.description } : {}),
     ...(coverImageUrl ? { image: coverImageUrl } : {}),
     ...(issue.publishedAt ? { datePublished: issue.publishedAt } : {}),
+    ...getContributorNodes(issue.credits),
     isPartOf: {
       '@type': 'Periodical',
       name: SITE_NAME,
@@ -152,6 +163,7 @@ export const getVideoObjectSchema = (item: Partial<Multimedia>) => {
     ...(item.caption ? { description: item.caption } : { description: item.title }),
     ...(thumbnailUrl ? { thumbnailUrl: [thumbnailUrl] } : {}),
     ...(item.publishedAt ? { uploadDate: item.publishedAt } : {}),
+    ...getContributorNodes(item.credits),
     ...(videoUrl ? { contentUrl: videoUrl, embedUrl: videoUrl } : {}),
   }
 }

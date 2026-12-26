@@ -6,7 +6,7 @@ import React from 'react'
 
 import { Media } from '@/components/Media'
 import { CardMeta } from '@/components/CardMeta'
-import { formatAuthors } from '@/utilities/formatAuthors'
+import { formatByline } from '@/utilities/credits'
 import { formatReadableDate } from '@/utilities/formatReadableDate'
 import { formatReadingTime } from '@/utilities/readingTime'
 import { getCardImage } from '../ArticleCard'
@@ -20,13 +20,13 @@ export const ArticleFeaturedCard: React.FC<{
   const { card, link } = useClickableCard({})
   const { className, doc, relationTo = 'articles' } = props
 
-  const { slug, meta, title, authors, publishedAt, readingTimeMinutes } = doc || {}
+  const { slug, meta, title, credits, publishedAt, readingTimeMinutes } = doc || {}
 
   const { description } = meta || {}
   const cardImage = getCardImage(doc)
 
   const sanitizedDescription = description?.replace(/\s/g, ' ') // replace non-breaking space with white space
-  const authorLabel = authors ? formatAuthors(authors) : ''
+  const byline = formatByline(credits)
   const readingTimeLabel = formatReadingTime(readingTimeMinutes)
   const href = `/${relationTo}/${slug}`
 
@@ -52,7 +52,7 @@ export const ArticleFeaturedCard: React.FC<{
         <CardMeta
           className="text-sm text-muted-foreground my-3"
           items={[
-            authorLabel && <span className="font-medium">{authorLabel}</span>,
+            byline && <span className="font-medium">{byline}</span>,
             publishedAt && formatReadableDate(publishedAt),
             readingTimeLabel,
           ]}

@@ -30,7 +30,7 @@ const ARTICLE_SELECT = {
   meta: true,
   heroImage: true,
   publishedAt: true,
-  authors: true,
+  credits: true,
 } as const
 
 const MULTIMEDIA_SELECT = {

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { Link as LinkIcon } from 'lucide-react'
 import { CategoryBadge } from '@/components/Categories/CategoryBadge'
+import { Credits } from '@/components/Credits'
 import { JsonLd } from '@/components/JsonLd'
 import { MultimediaEmbedTabs } from '@/components/Multimedia/MultimediaEmbedTabs'
 import { RelatedMultimedia } from '@/components/Multimedia/RelatedMultimedia'
@@ -17,6 +18,8 @@ import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 import React, { cache } from 'react'
+
+export const revalidate = 600
 
 type Args = {
   params: Promise<{
@@ -104,6 +107,8 @@ export default async function MultimediaPage({ params: paramsPromise }: Args) {
               <p>{item.caption}</p>
             </div>
           )}
+
+          <Credits className="mt-6" credits={item.credits} />
         </div>
       </div>
 
@@ -174,6 +179,7 @@ const queryMultimediaBySlug = cache(async ({ slug }: { slug: string }) => {
       thumbnail: true,
       autoThumbnailUrl: true,
       categories: true,
+      credits: true,
     },
     where: {
       slug: {

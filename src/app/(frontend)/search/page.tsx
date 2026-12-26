@@ -17,7 +17,7 @@ type Args = {
   searchParams: Promise<{
     q?: string
     section?: string
-    author?: string
+    person?: string
     category?: string
     from?: string
     to?: string
@@ -25,11 +25,11 @@ type Args = {
   }>
 }
 export default async function Page({ searchParams: searchParamsPromise }: Args) {
-  const { q: query, section, author, category, from, to, readingTime } = await searchParamsPromise
+  const { q: query, section, person, category, from, to, readingTime } = await searchParamsPromise
   const payload = await getPayload({ config: configPromise })
 
-  const authorOptions = await payload.find({
-    collection: 'authors',
+  const personOptions = await payload.find({
+    collection: 'people',
     limit: 1000,
     pagination: false,
     sort: 'name',
@@ -61,8 +61,8 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
     conditions.push({ section: { equals: section } })
   }
 
-  if (author) {
-    conditions.push({ authors: { equals: author } })
+  if (person) {
+    conditions.push({ 'credits.person': { equals: person } })
   }
 
   if (category) {
@@ -106,7 +106,7 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
       categories: true,
       meta: true,
       publishedAt: true,
-      authors: true,
+      credits: true,
       readingTimeMinutes: true,
     },
     // pagination: false reduces overhead if you don't need totalDocs
@@ -122,7 +122,7 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
           <div className="max-w-[50rem] mx-auto">
             <SearchFilters
               sections={ARTICLE_SECTIONS}
-              authors={authorOptions.docs.map((doc) => ({
+              people={personOptions.docs.map((doc) => ({
                 label: doc.name,
                 value: String(doc.id),
               }))}

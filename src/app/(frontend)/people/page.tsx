@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
-import { AuthorCard } from '@/components/Authors/AuthorCard'
+import { PersonCard } from '@/components/People/PersonCard'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { mergeTwitter } from '@/utilities/mergeTwitter'
 
@@ -13,16 +13,18 @@ export const revalidate = 600
 export default async function Page() {
   const payload = await getPayload({ config: configPromise })
 
-  const authors = await payload.find({
-    collection: 'authors',
+  const people = await payload.find({
+    collection: 'people',
     depth: 1,
-    limit: 100,
+    pagination: false,
     overrideAccess: false,
     sort: 'name',
     select: {
       name: true,
       slug: true,
-      role: true,
+      affiliation: true,
+      position: true,
+      organization: true,
       bio: true,
       avatar: true,
     },
@@ -32,12 +34,12 @@ export default async function Page() {
     <div className="pt-24 pb-24">
       <div className="container">
         <div className="prose dark:prose-invert max-w-none mb-12">
-          <h1>Authors</h1>
+          <h1>People</h1>
         </div>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {authors.docs.map((author) => (
-            <AuthorCard key={author.id} doc={author} />
+          {people.docs.map((person) => (
+            <PersonCard key={person.id} doc={person} />
           ))}
         </div>
       </div>
@@ -46,12 +48,12 @@ export default async function Page() {
 }
 
 export function generateMetadata(): Metadata {
-  const title = 'Authors | Pagbutlak'
-  const description = 'Meet the writers and editors of Pagbutlak, UPV CAS.'
+  const title = 'People | Pagbutlak'
+  const description = 'Meet the staff and contributors behind Pagbutlak, UPV CAS.'
 
   return {
     description,
-    openGraph: mergeOpenGraph({ description, title, url: '/authors' }),
+    openGraph: mergeOpenGraph({ description, title, url: '/people' }),
     title,
     twitter: mergeTwitter({ description, title }),
   }

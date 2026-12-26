@@ -12,10 +12,11 @@ The CMS has custom RBAC with three roles (`admin`/`editor`/`writer` on `Users.ro
 
 ## Project Structure
 
-- `src/app/(frontend)/` - Public-facing pages (articles, authors, search, sections)
+- `src/app/(frontend)/` - Public-facing pages (articles, people, staff, search, sections)
   - `(sections)/` - Section listing pages (news, features, opinion, kultura)
   - `articles/` - Article listing + `[slug]` detail pages
-  - `authors/` - Author listing + `[slug]` detail pages
+  - `people/` - People listing + `[slug]` detail pages
+  - `staff/` - Active staff grouped by position
   - `multimedia/` - Multimedia listing + `[slug]` detail pages
   - `[slug]/` - Dynamic slug pages (e.g., static pages)
 - `src/app/(payload)/` - Payload admin panel + API routes
@@ -23,13 +24,13 @@ The CMS has custom RBAC with three roles (`admin`/`editor`/`writer` on `Users.ro
 - `src/collections/` - Payload collection configs
 - `src/globals/` - Payload global configs
 - `src/access/` - Reusable access control functions, including RBAC helpers (`isAdmin`, `isAdminOrEditor`, `isAdminOrEditorOrOwner`)
-- `src/fields/` - Shared Payload field definitions (defaultLexical, link, linkGroup)
+- `src/fields/` - Shared Payload field definitions (credits, defaultLexical, link, linkGroup)
 - `src/plugins/` - Payload plugin registration
 - `src/hooks/` - Payload hooks (populatePublishedAt, revalidateRedirects, RBAC enforcement hooks)
 - `src/components/` - React components (including shadcn/ui in `components/ui/`)
 - `src/heros/` - Hero section variants (HighImpact, MediumImpact, LowImpact)
 - `src/migrations/` - Database migration files + index
-- `src/constants/` - App constants (articleSections.ts)
+- `src/constants/` - App constants (articleSections.ts, people.ts for positions, specializations, and credit roles)
 - `src/utilities/` - Shared utilities (ui.ts for cn(), getDocument, generateMeta, etc.)
 - `src/providers/` - React context providers
 - `src/search/` - Search plugin customization

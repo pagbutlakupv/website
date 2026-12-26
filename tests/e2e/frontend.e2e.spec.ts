@@ -20,6 +20,17 @@ test.describe('Frontend golden path', () => {
     await expect(page).toHaveURL(/\/articles\/.+/)
   })
 
+  test('staff page links through to a person with their credited work', async ({ page }) => {
+    await page.goto('/staff')
+
+    const personLink = page.locator('article a[href^="/people/"]').first()
+    test.skip((await personLink.count()) === 0, 'no seeded staff to link to')
+
+    await personLink.click()
+    await expect(page).toHaveURL(/\/people\/.+/)
+    await expect(page.getByRole('heading', { name: 'Articles' })).toBeVisible()
+  })
+
   test('search returns results for a known term', async ({ page }) => {
     await page.goto('/search?q=a')
 

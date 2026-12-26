@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Article, Author, Multimedia } from '@/payload-types'
+import type { Article, Multimedia, Person } from '@/payload-types'
 
 import { getArticleSchema, getVideoObjectSchema } from './structuredData'
 
-const author = { id: 1, name: 'Juan Dela Cruz', slug: 'juan-dela-cruz' } as Author
+const writer = { id: 1, name: 'Juan Dela Cruz', slug: 'juan-dela-cruz' } as Person
 
 describe('getArticleSchema', () => {
   it('omits the image when heroImage is not a populated object', () => {
@@ -30,17 +30,22 @@ describe('getArticleSchema', () => {
     expect(schema.dateModified).toBe('2026-01-01T00:00:00.000Z')
   })
 
-  it('only includes authors that are populated objects, mapped to Person nodes', () => {
+  it('only includes populated writers as authors, mapped to Person nodes', () => {
     const schema = getArticleSchema({
-      title: 'Multi Author',
-      authors: [author, 2],
+      title: 'Multiple Credits',
+      credits: [
+        { person: writer, role: 'writer' },
+        { person: 2, role: 'writer' },
+        { person: null, role: 'writer' },
+        { person: { ...writer, id: 3 }, role: 'photographer' },
+      ],
     } as unknown as Partial<Article>)
 
     expect(schema.author).toEqual([
       {
         '@type': 'Person',
         name: 'Juan Dela Cruz',
-        url: 'http://localhost:3000/authors/juan-dela-cruz',
+        url: 'http://localhost:3000/people/juan-dela-cruz',
       },
     ])
   })

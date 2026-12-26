@@ -13,7 +13,9 @@ import { generateMeta } from '@/utilities/generateMeta'
 import { getArticleSchema } from '@/utilities/structuredData'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
-import { AuthorPreviewCard } from '@/components/Authors/AuthorPreviewCard'
+import { Credits } from '@/components/Credits'
+import { PersonPreviewCard } from '@/components/People/PersonPreviewCard'
+import { getPeopleByRole } from '@/utilities/credits'
 
 export async function generateStaticParams() {
   const payload = await getPayload({ config: configPromise })
@@ -72,14 +74,18 @@ export default async function ArticlePage({ params: paramsPromise }: Args) {
 
         <hr className="my-12 border-border" />
 
-        {/* Authors */}
+        {/* Writers */}
         <div className="space-y-4">
-          {article.authors?.map((author) => {
-            if (typeof author === 'number') return null
-
-            return <AuthorPreviewCard key={author.id} doc={author} />
-          })}
+          {getPeopleByRole({ credits: article.credits, role: 'writer' }).map((person) => (
+            <PersonPreviewCard key={person.id} doc={person} />
+          ))}
         </div>
+
+        {/* Everyone else who worked on the article */}
+        <Credits
+          className="mt-6"
+          credits={article.credits?.filter(({ role }) => role !== 'writer')}
+        />
       </div>
 
       {/* Related articles */}
@@ -123,7 +129,7 @@ const queryArticleBySlug = cache(async ({ slug }: { slug: string }) => {
       categories: true,
       meta: true,
       publishedAt: true,
-      authors: true,
+      credits: true,
       readingTimeMinutes: true,
       updatedAt: true,
       createdAt: true,

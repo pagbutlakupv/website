@@ -3,7 +3,7 @@ import config from '@/payload.config'
 
 import { describe, it, beforeAll, afterAll, afterEach, expect } from 'vitest'
 
-import { createTestAuthor, createTestUser, seedAdmin } from './helpers'
+import { createTestPerson, createTestUser, seedAdmin } from './helpers'
 
 const emptyLexicalContent = {
   root: {
@@ -36,20 +36,20 @@ const emptyLexicalContent = {
 }
 
 let payload: Payload
-let authorId: number
+let writerPersonId: number
 
 describe('Articles collection access control', () => {
   beforeAll(async () => {
     payload = await getPayload({ config })
 
-    const author = await createTestAuthor(payload, { name: 'Test Author', slug: 'test-author' })
-    authorId = author.id
+    const person = await createTestPerson(payload, { name: 'Test Person', slug: 'test-person' })
+    writerPersonId = person.id
   }, 30000)
 
   afterAll(async () => {
     await payload.delete({
-      collection: 'authors',
-      id: authorId,
+      collection: 'people',
+      id: writerPersonId,
       context: { disableRevalidate: true },
     })
   })
@@ -61,7 +61,7 @@ describe('Articles collection access control', () => {
         data: {
           title: 'Unauthorized article',
           section: 'news',
-          authors: [authorId],
+          credits: [{ person: writerPersonId, role: 'writer' }],
         } as never,
         overrideAccess: false,
         user: null,
@@ -75,7 +75,7 @@ describe('Articles collection access control', () => {
       data: {
         title: 'Draft article',
         section: 'news',
-        authors: [authorId],
+        credits: [{ person: writerPersonId, role: 'writer' }],
         content: emptyLexicalContent,
         _status: 'draft',
       } as never,
@@ -103,7 +103,7 @@ describe('Articles publish workflow', () => {
   let seededAdminId: number | string
   let writer: Awaited<ReturnType<typeof payload.create>>
   let editor: Awaited<ReturnType<typeof payload.create>>
-  let articleAuthorId: number
+  let articleWriterId: number
 
   beforeAll(async () => {
     payload = await getPayload({ config })
@@ -112,8 +112,8 @@ describe('Articles publish workflow', () => {
     const seededAdmin = await seedAdmin(payload, 'seed-admin-publish-spec@example.com')
     seededAdminId = seededAdmin.id
 
-    const [author, writerUser, editorUser] = await Promise.all([
-      createTestAuthor(payload, { name: 'Workflow Author', slug: 'workflow-author' }),
+    const [person, writerUser, editorUser] = await Promise.all([
+      createTestPerson(payload, { name: 'Workflow Person', slug: 'workflow-person' }),
       createTestUser(payload, {
         name: 'Workflow Writer',
         email: 'workflow-writer@example.com',
@@ -125,15 +125,15 @@ describe('Articles publish workflow', () => {
         role: 'editor',
       }),
     ])
-    articleAuthorId = author.id
+    articleWriterId = person.id
     writer = writerUser
     editor = editorUser
   }, 30000)
 
   afterAll(async () => {
     await payload.delete({
-      collection: 'authors',
-      id: articleAuthorId,
+      collection: 'people',
+      id: articleWriterId,
       context: { disableRevalidate: true },
     })
     await payload.delete({ collection: 'users', id: seededAdminId, overrideAccess: true })
@@ -147,7 +147,7 @@ describe('Articles publish workflow', () => {
       data: {
         title: 'Writer Draft',
         section: 'news',
-        authors: [articleAuthorId],
+        credits: [{ person: articleWriterId, role: 'writer' }],
         content: emptyLexicalContent,
         _status: 'draft',
       } as never,
@@ -182,7 +182,7 @@ describe('Articles publish workflow', () => {
       data: {
         title: 'Editor Draft',
         section: 'news',
-        authors: [articleAuthorId],
+        credits: [{ person: articleWriterId, role: 'writer' }],
         content: emptyLexicalContent,
         _status: 'draft',
       } as never,
@@ -214,7 +214,7 @@ describe('Articles publish workflow', () => {
       data: {
         title: 'Writer Schedule Draft',
         section: 'news',
-        authors: [articleAuthorId],
+        credits: [{ person: articleWriterId, role: 'writer' }],
         content: emptyLexicalContent,
         _status: 'draft',
       } as never,
@@ -246,7 +246,7 @@ describe('Articles publish workflow', () => {
       data: {
         title: 'Editor Schedule Draft',
         section: 'news',
-        authors: [articleAuthorId],
+        credits: [{ person: articleWriterId, role: 'writer' }],
         content: emptyLexicalContent,
         _status: 'draft',
       } as never,
@@ -278,7 +278,7 @@ describe('Articles ownership-scoped access', () => {
   let writerA: Awaited<ReturnType<typeof payload.create>>
   let writerB: Awaited<ReturnType<typeof payload.create>>
   let editor: Awaited<ReturnType<typeof payload.create>>
-  let ownerAuthorId: number
+  let ownerWriterId: number
   let writerAArticleId: number
 
   beforeAll(async () => {
@@ -288,8 +288,8 @@ describe('Articles ownership-scoped access', () => {
     const seededAdmin = await seedAdmin(payload, 'seed-admin-ownership-spec@example.com')
     seededAdminId = seededAdmin.id
 
-    const [author, writerAUser, writerBUser, editorUser] = await Promise.all([
-      createTestAuthor(payload, { name: 'Ownership Author', slug: 'ownership-author' }),
+    const [person, writerAUser, writerBUser, editorUser] = await Promise.all([
+      createTestPerson(payload, { name: 'Ownership Person', slug: 'ownership-person' }),
       createTestUser(payload, {
         name: 'Owner Writer A',
         email: 'owner-writer-a@example.com',
@@ -306,7 +306,7 @@ describe('Articles ownership-scoped access', () => {
         role: 'editor',
       }),
     ])
-    ownerAuthorId = author.id
+    ownerWriterId = person.id
     writerA = writerAUser
     writerB = writerBUser
     editor = editorUser
@@ -316,7 +316,7 @@ describe('Articles ownership-scoped access', () => {
       data: {
         title: "Writer A's Article",
         section: 'news',
-        authors: [ownerAuthorId],
+        credits: [{ person: ownerWriterId, role: 'writer' }],
         content: emptyLexicalContent,
         _status: 'draft',
       } as never,
@@ -334,8 +334,8 @@ describe('Articles ownership-scoped access', () => {
       context: { disableRevalidate: true },
     })
     await payload.delete({
-      collection: 'authors',
-      id: ownerAuthorId,
+      collection: 'people',
+      id: ownerWriterId,
       context: { disableRevalidate: true },
     })
     await payload.delete({ collection: 'users', id: seededAdminId, overrideAccess: true })
@@ -355,7 +355,7 @@ describe('Articles ownership-scoped access', () => {
         data: {
           title: "Writer A's Article",
           section: 'news',
-          authors: [ownerAuthorId],
+          credits: [{ person: ownerWriterId, role: 'writer' }],
           content: emptyLexicalContent,
           _status: 'draft',
         } as never,
