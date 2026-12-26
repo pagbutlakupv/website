@@ -7,6 +7,7 @@ import { AFFILIATIONS, SPECIALIZATIONS, STAFF_POSITIONS } from '@/constants/peop
 import { preventDeletingSoleWriter } from './hooks/preventDeletingSoleWriter'
 import { removeCredits } from './hooks/removeCredits'
 import { revalidateDelete, revalidatePerson } from './hooks/revalidatePerson'
+import { trackDeletedPeople } from './hooks/trackDeletedPeople'
 
 export const People: CollectionConfig<'people'> = {
   slug: 'people',
@@ -145,5 +146,6 @@ export const People: CollectionConfig<'people'> = {
     afterChange: [revalidatePerson],
     afterDelete: [revalidateDelete],
     beforeDelete: [preventDeletingSoleWriter, removeCredits],
+    beforeOperation: [trackDeletedPeople],
   },
 }

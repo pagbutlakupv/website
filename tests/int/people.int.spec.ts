@@ -167,6 +167,58 @@ describe('Credits', () => {
     await payload.delete({ collection: 'articles', id: article.id, context })
   })
 
+  it('blocks bulk deleting every writer of a published article', async () => {
+    const [writerA, writerB, photographer] = await Promise.all(
+      ['bulk-writer-a', 'bulk-writer-b', 'bulk-photographer'].map((slug) =>
+        createTestPerson(payload, { name: slug, slug }),
+      ),
+    )
+    const article = await payload.create({
+      collection: 'articles',
+      context,
+      data: {
+        title: 'Bulk Article',
+        slug: 'bulk-article',
+        section: 'news',
+        content,
+        credits: [
+          { person: writerA.id, role: 'writer' },
+          { person: writerB.id, role: 'writer' },
+          { person: photographer.id, role: 'photographer' },
+        ],
+        _status: 'published',
+      },
+    })
+    const bulkDelete = (ids: number[]) =>
+      payload.delete({ collection: 'people', context, where: { id: { in: ids } } })
+    const getCredits = async () => {
+      const { credits } = await payload.findByID({
+        collection: 'articles',
+        id: article.id,
+        depth: 0,
+      })
+
+      return credits.map(({ person, role }) => [person, role])
+    }
+
+    const blocked = await bulkDelete([writerA.id, writerB.id, photographer.id])
+
+    expect(blocked.docs.map(({ id }) => id)).toEqual([photographer.id])
+    expect(blocked.errors.map(({ id }) => id).sort()).toEqual([writerA.id, writerB.id].sort())
+    expect(await getCredits()).toEqual([
+      [writerA.id, 'writer'],
+      [writerB.id, 'writer'],
+    ])
+
+    const allowed = await bulkDelete([writerA.id])
+
+    expect(allowed.errors).toEqual([])
+    expect(await getCredits()).toEqual([[writerB.id, 'writer']])
+
+    await payload.delete({ collection: 'articles', id: article.id, context })
+    await payload.delete({ collection: 'people', id: writerB.id, context })
+  })
+
   it('keeps draft changes unpublished when a credited person is deleted', async () => {
     const photographer = await createTestPerson(payload, { name: 'Draft', slug: 'draft-photog' })
     const article = await payload.create({
