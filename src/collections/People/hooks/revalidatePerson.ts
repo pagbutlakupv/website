@@ -9,7 +9,7 @@ const revalidatePeoplePages = () => {
   revalidatePath('/people')
   revalidatePath('/(frontend)/people/[slug]', 'page')
   revalidatePath('/staff')
-  revalidateTag('people-sitemap')
+  revalidateTag('people-sitemap', { expire: 0 })
 
   // Detail pages show the names of credited people
   revalidatePath('/(frontend)/articles/[slug]', 'page')
